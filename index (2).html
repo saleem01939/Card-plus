@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CARD PLUS - المتجر المتكامل</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #CDDC39;
+            --error: #FF5252;
+            --bg: #121212;
+            --card: #1E1E1E;
+            --text: #EEE;
+            --radius: 12px;
+            --shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 70px;
+            overscroll-behavior-y: contain;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 0 15px;
+            margin: 0 auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: white;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: var(--radius);
+            border: 1px solid #333;
+            background: #222;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .user-info {
+            background: #333;
+            padding: 10px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #888;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 3px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .loader-content {
+            background: var(--card);
+            padding: 30px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: var(--radius);
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--primary);
+        }
+
+        .toast.error {
+            background: var(--error);
+        }
+
+        .order-card {
+            background: #333;
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #444;
+        }
+
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .exchange-rate-info {
+            background: #263238;
+            padding: 10px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .rate-expired {
+            color: var(--error);
+        }
+
+        .player-id-container {
+            display: none;
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+        }
+
+        /* أنماط المحفظة */
+        .wallet-card {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wallet-balance {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .wallet-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .wallet-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* أنماط الإشعارات */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--error);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notifications-panel {
+            display: none;
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            padding: 15px;
+        }
+        
+        .notification-item {
+            padding: 10px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .notification-item:hover {
+            background: #333;
+        }
+
+        /* أنماط لوحة التحكم المتقدمة */
+        .admin-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .admin-stat-card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+        
+        .admin-stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .admin-stat-label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+<!-- شاشة التحميل -->
+<div class="loader" id="loader">
+    <div class="loader-content">
+        <div class="spinner"></div>
+        <div id="loaderText">جاري التحميل...</div>
+    </div>
+</div>
+
+<!-- التنبيهات -->
+<div class="toast" id="toast"></div>
+
+<!-- شريط الأدوات العلوي -->
+<div class="toolbar" style="background: var(--card); padding: 10px 15px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="notification-bell" id="notificationBell">
+        <i class="fas fa-bell" style="font-size: 1.2rem;"></i>
+        <span class="notification-count" id="notificationCount">0</span>
+    </div>
+    
+    <div class="wallet-info" id="walletInfo" style="cursor: pointer;">
+        <i class="fas fa-wallet" style="font-size: 1.2rem;"></i>
+        <span id="walletBalance">0</span> ل.س
+    </div>
+</div>
+
+<!-- لوحة الإشعارات -->
+<div class="notifications-panel" id="notificationsPanel">
+    <h3 style="margin-bottom: 15px;">الإشعارات</h3>
+    <div id="notificationsList"></div>
+</div>
+
+<!-- صفحة تسجيل الدخول -->
+<div class="page active" id="loginPage">
+    <div class="container">
+        <div class="card">
+            <h2><i class="fas fa-gamepad"></i> CARD PLUS</h2>
+            <input type="text" id="usernameInput" placeholder="اسم المستخدم" required>
+            <input type="text" id="phoneInput" placeholder="رقم الهاتف" required>
+            <div style="display: flex; align-items: center; margin: 10px 0;">
+                <input type="checkbox" id="rememberMe" style="width: auto; margin-left: 8px;">
+                <label for="rememberMe">تذكرني</label>
+            </div>
+            <button class="btn btn-primary" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> دخول
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div class="page" id="mainPage">
+    <div class="container">
+        <!-- بطاقة المحفظة -->
+        <div class="wallet-card" id="walletCard">
+            <div style="display: flex; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 0.9rem;">رصيدك الحالي</div>
+                    <div class="wallet-balance" id="walletBalanceDisplay">0 ل.س</div>
+                </div>
+                <i class="fas fa-wallet" style="font-size: 2rem; opacity: 0.7;"></i>
+            </div>
+            
+            <div class="wallet-actions">
+                <button class="wallet-btn" id="depositBtn" style="background: var(--primary); color: white;">
+                    <i class="fas fa-plus"></i> شحن
+                </button>
+                <button class="wallet-btn" id="withdrawBtn" style="background: #333; color: white;">
+                    <i class="fas fa-exchange-alt"></i> تحويل
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <button id="adminTrigger" style="background: none; border: none; color: var(--secondary); font-size: 1.2rem;">
+                <i class="fas fa-crown"></i>
+            </button>
+            
+            <h1>CARD PLUS</h1>
+            
+            <div class="user-info" id="userInfo">
+                مرحباً <span id="displayUsername"></span>
+            </div>
+            
+            <div class="exchange-rate-info" id="exchangeRateInfo"></div>
+            
+            <select id="categorySelect" required>
+                <option value="" disabled selected>اختر القسم</option>
+                <option value="games">الألعاب</option>
+                <option value="apps">التطبيقات</option>
+            </select>
+
+            <select id="serviceSelect" disabled required>
+                <option value="" disabled selected>اختر لعبة/تطبيق</option>
+            </select>
+
+            <div class="player-id-container" id="playerIdContainer">
+                <label for="playerIdInput">أدخل ID اللاعب:</label>
+                <input type="text" id="playerIdInput" placeholder="رقم ID اللاعب">
+            </div>
+
+            <select id="packageSelect" disabled required>
+                <option value="" disabled selected>اختر الباقة</option>
+            </select>
+
+            <select id="paymentSelect" required>
+                <option value="" disabled selected>طريقة الدفع</option>
+                <option value="سيريتل كاش">سيريتل كاش</option>
+                <option value="USDT">USDT</option>
+                <option value="رصيد المحفظة">رصيد المحفظة</option>
+            </select>
+
+            <div id="paymentInfo" style="display: none; background: #263238; padding: 12px; border-radius: var(--radius); margin-bottom: 15px;">
+                <div>رقم تحويل سيريتل كاش: <span style="color: var(--secondary);">0981187479</span></div>
+                <input type="text" id="transferNumberInput" placeholder="رقم عملية التحويل">
+            </div>
+
+            <div style="font-size: 1.3rem; font-weight: bold; text-align: center; margin: 15px 0; color: var(--secondary);" id="priceOutput">
+                السعر: -
+            </div>
+
+            <button class="btn btn-primary" id="orderBtn" disabled>
+                <i class="fas fa-shopping-cart"></i> تأكيد الطلب
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- صفحة الطلبات -->
+<div class="page" id="ordersPage">
+    <div class="container">
+        <div class="card">
+            <h2>طلباتي السابقة</h2>
+            <div id="ordersList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- صفحة المحفظة -->
+<div class="page" id="walletPage">
+    <div class="container">
+        <div class="card">
+            <h2><i class="fas fa-wallet"></i> محفظتي</h2>
+            
+            <div class="wallet-card">
+                <div style="display: flex; justify-content: space-between;">
+                    <div>
+                        <div style="font-size: 0.9rem;">رصيدك الحالي</div>
+                        <div class="wallet-balance" id="walletPageBalance">0 ل.س</div>
+                    </div>
+                    <i class="fas fa-wallet" style="font-size: 2rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 20px;">سجل المعاملات</h3>
+            <div id="transactionsList" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- لوحة التحكم -->
+<div class="admin-panel" id="adminPanel">
+    <h3>لوحة التحكم</h3>
+    <div id="adminMessage" style="margin-bottom: 15px;"></div>
+    
+    <div class="admin-dashboard">
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">إجمالي المستخدمين</div>
+            <div class="admin-stat-value" id="totalUsers">0</div>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">إجمالي الطلبات</div>
+            <div class="admin-stat-value" id="totalOrders">0</div>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">إجمالي الإيرادات</div>
+            <div class="admin-stat-value" id="totalRevenue">0</div>
+        </div>
+    </div>
+    
+    <label for="adminExchangeRate">سعر الصرف ($1 = ? ل.س)</label>
+    <input type="number" id="adminExchangeRate" min="1000" step="100">
+    
+    <button class="btn btn-primary" id="adminUpdateRate" style="margin-top: 10px;">
+        <i class="fas fa-sync-alt"></i> تحديث
+    </button>
+    
+    <button class="btn btn-secondary" id="viewAllUsersBtn" style="margin-top: 10px;">
+        <i class="fas fa-users"></i> عرض جميع المستخدمين
+    </button>
+    
+    <button class="btn btn-secondary" id="viewAllOrdersBtn" style="margin-top: 10px;">
+        <i class="fas fa-list"></i> عرض جميع الطلبات
+    </button>
+    
+    <button class="btn btn-danger" id="closeAdminPanel" style="margin-top: 10px;">
+        <i class="fas fa-times"></i> إغلاق
+    </button>
+</div>
+
+<!-- شريط التنقل -->
+<div class="nav-bar">
+    <a href="#" class="nav-item active" data-page="mainPage">
+        <i class="fas fa-home"></i>
+        <span>الرئيسية</span>
+    </a>
+    <a href="#" class="nav-item" data-page="walletPage">
+        <i class="fas fa-wallet"></i>
+        <span>المحفظة</span>
+    </a>
+    <a href="#" class="nav-item" data-page="ordersPage">
+        <i class="fas fa-history"></i>
+        <span>طلباتي</span>
+    </a>
+    <a href="#" class="nav-item" id="logoutBtn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>تسجيل خروج</span>
+    </a>
+</div>
+
+<script>
+    // بيانات التطبيق
+    const productsData = {
+        games: {
+            "بوبجي موبايل": {
+                packages: [
+                    { name: "60 UC", price: 60 },
+                    { name: "180 UC", price: 180 },
+                    { name: "325 UC", price: 325 },
+                    { name: "660 UC", price: 660 }
+                ]
+            },
+            "فري فاير": {
+                packages: [
+                    { name: "110 ماس", price: 110 },
+                    { name: "341 ماس", price: 341 },
+                    { name: "572 ماس", price: 572 }
+                ]
+            }
+        },
+        apps: {
+            "نتفليكس": {
+                packages: [
+                    { name: "اشتراك شهر", price: 10 },
+                    { name: "اشتراك 3 أشهر", price: 25 }
+                ]
+            },
+            "يوتيوب بريميم": {
+                packages: [
+                    { name: "اشتراك شهر", price: 8 },
+                    { name: "اشتراك سنة", price: 80 }
+                ]
+            }
+        }
+    };
+
+    // إعدادات التطبيق
+    const APP_CONFIG = {
+        adminPassword: "saleem0123",
+        whatsappNumber: "963937229397",
+        defaultExchangeRate: 11000,
+        contactNumber: "0981187479"
+    };
+
+    // حالة التطبيق
+    let currentUser = null;
+    let exchangeRate = APP_CONFIG.defaultExchangeRate;
+    let lastRateUpdate = new Date();
+    let orderCounter = 1000;
+    let notifications = [];
+    let transactions = [];
+
+    // عناصر DOM
+    const elements = {
+        pages: {
+            login: document.getElementById('loginPage'),
+            main: document.getElementById('mainPage'),
+            orders: document.getElementById('ordersPage'),
+            wallet: document.getElementById('walletPage')
+        },
+        login: {
+            username: document.getElementById('usernameInput'),
+            phone: document.getElementById('phoneInput'),
+            remember: document.getElementById('rememberMe'),
+            btn: document.getElementById('loginBtn')
+        },
+        main: {
+            userInfo: document.getElementById('userInfo'),
+            displayName: document.getElementById('displayUsername'),
+            category: document.getElementById('categorySelect'),
+            service: document.getElementById('serviceSelect'),
+            package: document.getElementById('packageSelect'),
+            payment: document.getElementById('paymentSelect'),
+            price: document.getElementById('priceOutput'),
+            orderBtn: document.getElementById('orderBtn'),
+            paymentInfo: document.getElementById('paymentInfo'),
+            transferNumber: document.getElementById('transferNumberInput'),
+            exchangeRateInfo: document.getElementById('exchangeRateInfo'),
+            playerIdContainer: document.getElementById('playerIdContainer'),
+            playerIdInput: document.getElementById('playerIdInput'),
+            walletCard: document.getElementById('walletCard'),
+            walletBalanceDisplay: document.getElementById('walletBalanceDisplay'),
+            depositBtn: document.getElementById('depositBtn'),
+            withdrawBtn: document.getElementById('withdrawBtn')
+        },
+        wallet: {
+            balance: document.getElementById('walletPageBalance'),
+            transactionsList: document.getElementById('transactionsList')
+        },
+        orders: {
+            list: document.getElementById('ordersList')
+        },
+        admin: {
+            panel: document.getElementById('adminPanel'),
+            exchangeRate: document.getElementById('adminExchangeRate'),
+            updateBtn: document.getElementById('adminUpdateRate'),
+            closeBtn: document.getElementById('closeAdminPanel'),
+            message: document.getElementById('adminMessage'),
+            totalUsers: document.getElementById('totalUsers'),
+            totalOrders: document.getElementById('totalOrders'),
+            totalRevenue: document.getElementById('totalRevenue'),
+            viewAllUsersBtn: document.getElementById('viewAllUsersBtn'),
+            viewAllOrdersBtn: document.getElementById('viewAllOrdersBtn')
+        },
+        notifications: {
+            bell: document.getElementById('notificationBell'),
+            count: document.getElementById('notificationCount'),
+            panel: document.getElementById('notificationsPanel'),
+            list: document.getElementById('notificationsList')
+        },
+        nav: {
+            items: document.querySelectorAll('.nav-item'),
+            logout: document.getElementById('logoutBtn')
+        },
+        ui: {
+            loader: document.getElementById('loader'),
+            toast: document.getElementById('toast'),
+            walletInfo: document.getElementById('walletInfo'),
+            walletBalance: document.getElementById('walletBalance')
+        }
+    };
+
+    // دوال مساعدة
+    function showToast(message, type = 'success', duration = 3000) {
+        const toast = elements.ui.toast;
+        toast.textContent = message;
+        toast.className = `toast ${type}`;
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, duration);
+    }
+
+    function showLoader(text = 'جاري التحميل...') {
+        document.getElementById('loaderText').textContent = text;
+        elements.ui.loader.style.display = 'flex';
+    }
+
+    function hideLoader() {
+        elements.ui.loader.style.display = 'none';
+    }
+
+    function switchPage(pageId) {
+        Object.values(elements.pages).forEach(page => {
+            page.classList.remove('active');
+        });
+        
+        if (elements.pages[pageId]) {
+            elements.pages[pageId].classList.add('active');
+        }
+        
+        elements.nav.items.forEach(item => {
+            item.classList.remove('active');
+            if (item.dataset.page === pageId) {
+                item.classList.add('active');
+            }
+        });
+        
+        if (pageId === 'orders') {
+            loadUserOrders();
+        } else if (pageId === 'wallet') {
+            loadWalletData();
+        }
+    }
+
+    function formatDate(date) {
+        return new Date(date).toLocaleString('ar-EG', {
+            day: 'numeric',
+            month: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric'
+        });
+    }
+
+    function updateExchangeRateInfo() {
+        const now = new Date();
+        const hoursDiff = (now - lastRateUpdate) / (1000 * 60 * 60);
+        const isExpired = hoursDiff > 24;
+        
+        const formattedDate = formatDate(lastRateUpdate);
+        
+        let infoText = `سعر الصرف الحالي: 1$ = ${exchangeRate} ل.س | آخر تحديث: ${formattedDate}`;
+        
+        if (isExpired) {
+            infoText += ` <span class="rate-expired">(يجب تحديث السعر)</span>`;
+        }
+        
+        elements.main.exchangeRateInfo.innerHTML = infoText;
+        elements.admin.exchangeRate.value = exchangeRate;
+    }
+
+    function updatePrice() {
+        const priceUSD = parseFloat(elements.main.package.value) || 0;
+        if (priceUSD > 0) {
+            const priceLocal = Math.round(priceUSD * exchangeRate);
+            elements.main.price.textContent = `السعر: $${priceUSD} = ${priceLocal.toLocaleString()} ل.س`;
+            elements.main.orderBtn.disabled = false;
+        } else {
+            elements.main.price.textContent = 'السعر: -';
+            elements.main.orderBtn.disabled = true;
+        }
+    }
+
+    function loadUserOrders() {
+        showLoader('جاري تحميل الطلبات...');
+        
+        setTimeout(() => {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const userOrders = orders.filter(order => order.phone === currentUser?.phone);
+            
+            if (userOrders.length === 0) {
+                elements.orders.list.innerHTML = `
+                    <div style="background: #333; padding: 10px; border-radius: var(--radius); text-align: center;">
+                        لا توجد طلبات سابقة
+                    </div>
+                `;
+            } else {
+                elements.orders.list.innerHTML = userOrders.map(order => `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span><strong>رقم الطلب:</strong> ${order.id}</span>
+                            <span><strong>التاريخ:</strong> ${order.date}</span>
+                        </div>
+                        <div>
+                            <div><strong>الخدمة:</strong> ${order.service}</div>
+                            ${order.playerId ? `<div><strong>ID اللاعب:</strong> ${order.playerId}</div>` : ''}
+                            <div><strong>الباقة:</strong> ${order.package}</div>
+                            <div><strong>طريقة الدفع:</strong> ${order.payment}</div>
+                            <div><strong>السعر:</strong> $${order.priceUSD} = ${order.priceLocal} ل.س</div>
+                            <div><strong>الحالة:</strong> ${order.status === 'completed' ? 'مكتمل' : 'قيد المعالجة'}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            hideLoader();
+        }, 500);
+    }
+
+    function loadWalletData() {
+        showLoader('جاري تحميل بيانات المحفظة...');
+        
+        setTimeout(() => {
+            const userData = JSON.parse(localStorage.getItem('userData')) || {};
+            const userWallet = userData[currentUser?.phone]?.wallet || { balance: 0, transactions: [] };
+            
+            // تحديث عرض الرصيد
+            elements.wallet.balance.textContent = `${userWallet.balance.toLocaleString()} ل.س`;
+            elements.ui.walletBalance.textContent = userWallet.balance.toLocaleString();
+            elements.main.walletBalanceDisplay.textContent = `${userWallet.balance.toLocaleString()} ل.س`;
+            
+            // عرض سجل المعاملات
+            if (userWallet.transactions.length === 0) {
+                elements.wallet.transactionsList.innerHTML = `
+                    <div style="background: #333; padding: 10px; border-radius: var(--radius); text-align: center;">
+                        لا توجد معاملات سابقة
+                    </div>
+                `;
+            } else {
+                elements.wallet.transactionsList.innerHTML = userWallet.transactions.map(trans => `
+                    <div style="background: #333; padding: 10px; border-radius: var(--radius); margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span><strong>${trans.type === 'deposit' ? 'إيداع' : 'سحب'}</strong></span>
+                            <span style="color: ${trans.type === 'deposit' ? 'var(--primary)' : 'var(--error)'}">
+                                ${trans.type === 'deposit' ? '+' : '-'}${trans.amount} ل.س
+                            </span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">
+                            ${formatDate(trans.date)}
+                        </div>
+                        ${trans.description ? `<div style="font-size: 0.9rem; margin-top: 5px;">${trans.description}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+            
+            hideLoader();
+        }, 500);
+    }
+
+    function updateAdminStats() {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const orders = JSON.parse(localStorage.getItem('orders')) || [];
+        
+        let totalRevenue = 0;
+        orders.forEach(order => {
+            if (order.status === 'completed') {
+                totalRevenue += order.priceUSD;
+            }
+        });
+        
+        elements.admin.totalUsers.textContent = users.length;
+        elements.admin.totalOrders.textContent = orders.length;
+        elements.admin.totalRevenue.textContent = `$${totalRevenue}`;
+    }
+
+    function addNotification(title, message, type = 'info') {
+        const notification = {
+            id: Date.now(),
+            title,
+            message,
+            type,
+            date: new Date(),
+            read: false
+        };
+        
+        notifications.unshift(notification);
+        localStorage.setItem('notifications', JSON.stringify(notifications));
+        
+        updateNotificationBadge();
+    }
+
+    function updateNotificationBadge() {
+        const unreadCount = notifications.filter(n => !n.read).length;
+        elements.notifications.count.textContent = unreadCount;
+        elements.notifications.count.style.display = unreadCount > 0 ? 'flex' : 'none';
+    }
+
+    function loadNotifications() {
+        const userNotifications = notifications.filter(n => !n.read);
+        if (userNotifications.length === 0) {
+            elements.notifications.list.innerHTML = `
+                <div style="text-align: center; padding: 20px; color: #aaa;">
+                    لا توجد إشعارات جديدة
+                </div>
+            `;
+        } else {
+            elements.notifications.list.innerHTML = userNotifications.map(notif => `
+                <div class="notification-item" data-id="${notif.id}">
+                    <div style="font-weight: bold;">${notif.title}</div>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">${notif.message}</div>
+                    <div style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">
+                        ${formatDate(notif.date)}
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    function createOrder() {
+        const orderId = `ORD-${orderCounter++}`;
+        const date = formatDate(new Date());
+        const category = elements.main.category.options[elements.main.category.selectedIndex].text;
+        const service = elements.main.service.value;
+        const pkg = elements.main.package.options[elements.main.package.selectedIndex].text;
+        const payment = elements.main.payment.value;
+        const transferNumber = elements.main.transferNumber.value.trim();
+        const playerId = elements.main.playerIdInput.value.trim();
+        const priceUSD = parseFloat(elements.main.package.value);
+        const priceLocal = Math.round(priceUSD * exchangeRate);
+        
+        // رسالة واتساب مخصصة
+        const whatsappMsg = 
+            `*طلب جديد من CARD PLUS*%0A%0A` +
+            `📅 *التاريخ:* ${date}%0A` +
+            `🆔 *رقم الطلب:* ${orderId}%0A%0A` +
+            `👤 *معلومات العميل*%0A` +
+            `- *الاسم:* ${currentUser.username}%0A` +
+            `- *الهاتف:* ${currentUser.phone}%0A%0A` +
+            `🎮 *تفاصيل الطلب*%0A` +
+            `- *القسم:* ${category}%0A` +
+            `- *اللعبة:* ${service}%0A` +
+            (playerId ? `- *ID اللاعب:* ${playerId}%0A` : '') +
+            `- *الباقة:* ${pkg}%0A` +
+            `- *طريقة الدفع:* ${payment}%0A` +
+            (payment === 'سيريتل كاش' ? `- *رقم التحويل:* ${transferNumber}%0A` : '') +
+            `💰 *السعر:*%0A` +
+            `- *بالدولار:* $${priceUSD}%0A` +
+            `- *بالليرة:* ${priceLocal} ل.س%0A` +
+            `- *سعر الصرف:* 1$ = ${exchangeRate} ل.س%0A%0A` +
+            `شكراً لثقتكم بنا ❤️`;
+        
+        window.open(`https://wa.me/${APP_CONFIG.whatsappNumber}?text=${whatsappMsg}`, '_blank');
+        
+        return {
+            id: orderId,
+            date,
+            category,
+            service,
+            playerId: playerId || null,
+            package: pkg,
+            payment,
+            transferNumber: payment === 'سيريتل كاش' ? transferNumber : null,
+            phone: currentUser.phone,
+            username: currentUser.username,
+            priceUSD,
+            priceLocal,
+            exchangeRate,
+            status: 'pending'
+        };
+    }
+
+    // أحداث التطبيق
+    elements.login.btn.addEventListener('click', () => {
+        const username = elements.login.username.value.trim();
+        const phone = elements.login.phone.value.trim();
+        
+        if (username.length < 3) {
+            showToast('اسم المستخدم قصير جداً', 'error');
+            return;
+        }
+        
+        if (!/^09\d{8}$/.test(phone)) {
+            showToast('رقم الهاتف غير صالح', 'error');
+            return;
+        }
+        
+        currentUser = { username, phone };
+        
+        // حفظ بيانات المستخدم
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        if (!users.find(u => u.phone === phone)) {
+            users.push({ username, phone, registerDate: new Date() });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        if (elements.login.remember.checked) {
+            localStorage.setItem('user', JSON.stringify(currentUser));
+        }
+        
+        // إنشاء محفظة للمستخدم إذا لم تكن موجودة
+        const userData = JSON.parse(localStorage.getItem('userData')) || {};
+        if (!userData[phone]) {
+            userData[phone] = {
+                wallet: {
+                    balance: 0,
+                    transactions: []
+                }
+            };
+            localStorage.setItem('userData', JSON.stringify(userData));
+        }
+        
+        elements.main.displayName.textContent = username;
+        elements.main.userInfo.textContent = `مرحبا ${username} | ${phone}`;
+        
+        switchPage('main');
+        showToast(`مرحباً ${username}`, 'success');
+        
+        // إضافة إشعار ترحيبي
+        addNotification('مرحباً بك!', 'شكراً لتسجيلك في CARD PLUS. استمتع بتجربة تسوق فريدة!');
+    });
+
+    elements.main.category.addEventListener('change', () => {
+        const category = elements.main.category.value;
+        elements.main.service.innerHTML = '<option value="" disabled selected>اختر لعبة/تطبيق</option>';
+        elements.main.package.innerHTML = '<option value="" disabled selected>اختر الباقة</option>';
+        elements.main.service.disabled = !category;
+        elements.main.package.disabled = true;
+        
+        // إظهار/إخفاء حقل ID اللاعب
+        elements.main.playerIdContainer.style.display = category === 'games' ? 'block' : 'none';
+        elements.main.playerIdInput.value = '';
+        
+        if (category && productsData[category]) {
+            Object.keys(productsData[category]).forEach(service => {
+                const option = document.createElement('option');
+                option.value = service;
+                option.textContent = service;
+                elements.main.service.appendChild(option);
+            });
+            elements.main.service.disabled = false;
+        }
+    });
+
+    elements.main.service.addEventListener('change', () => {
+        const category = elements.main.category.value;
+        const service = elements.main.service.value;
+        elements.main.package.innerHTML = '<option value="" disabled selected>اختر الباقة</option>';
+        
+        if (category && service && productsData[category][service]) {
+            productsData[category][service].packages.forEach(pkg => {
+                const option = document.createElement('option');
+                option.value = pkg.price;
+                option.textContent = `${pkg.name} - $${pkg.price}`;
+                elements.main.package.appendChild(option);
+            });
+            elements.main.package.disabled = false;
+        }
+    });
+
+    elements.main.package.addEventListener('change', updatePrice);
+    elements.main.payment.addEventListener('change', () => {
+        elements.main.paymentInfo.style.display = 
+            elements.main.payment.value === 'سيريتل كاش' ? 'block' : 'none';
+    });
+
+    elements.main.orderBtn.addEventListener('click', () => {
+        if (!elements.main.package.value) {
+            showToast('الرجاء اختيار باقة أولاً', 'error');
+            return;
+        }
+        
+        if (elements.main.category.value === 'games' && !elements.main.playerIdInput.value.trim()) {
+            showToast('الرجاء إدخال ID اللاعب', 'error');
+            return;
+        }
+        
+        const order = createOrder();
+        
+        // حفظ الطلب
+        const orders = JSON.parse(localStorage.getItem('orders')) || [];
+        orders.unshift(order);
+        localStorage.setItem('orders', JSON.stringify(orders));
+        
+        // إذا كانت الدفع من المحفظة
+        if (elements.main.payment.value === 'رصيد المحفظة') {
+            const userData = JSON.parse(localStorage.getItem('userData')) || {};
+            const userWallet = userData[currentUser.phone]?.wallet || { balance: 0, transactions: [] };
+            const priceLocal = Math.round(order.priceUSD * exchangeRate);
+            
+            if (userWallet.balance >= priceLocal) {
+                userWallet.balance -= priceLocal;
+                userWallet.transactions.unshift({
+                    type: 'withdraw',
+                    amount: priceLocal,
+                    date: new Date(),
+                    description: `شراء ${order.service} - ${order.package}`
+                });
+                
+                userData[currentUser.phone].wallet = userWallet;
+                localStorage.setItem('userData', JSON.stringify(userData));
+                
+                order.status = 'completed';
+                addNotification('تمت العملية بنجاح', `تم خصم ${priceLocal} ل.س من محفظتك للطلب ${order.id}`, 'success');
+            } else {
+                showToast('رصيدك غير كافي', 'error');
+                return;
+            }
+        }
+        
+        // إرسال إشعار
+        addNotification('طلب جديد', `تم استلام طلبك رقم ${order.id} وسيتم معالجته قريباً`, 'info');
+        
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('تم استلام طلبك بنجاح', {
+                body: `رقم الطلب: ${order.id}`
+            });
+        }
+        
+        // إعادة تعيين النموذج
+        elements.main.category.selectedIndex = 0;
+        elements.main.service.innerHTML = '<option value="" disabled selected>اختر لعبة/تطبيق</option>';
+        elements.main.package.innerHTML = '<option value="" disabled selected>اختر الباقة</option>';
+        elements.main.service.disabled = true;
+        elements.main.package.disabled = true;
+        elements.main.playerIdContainer.style.display = 'none';
+        elements.main.playerIdInput.value = '';
+        elements.main.payment.selectedIndex = 0;
+        elements.main.paymentInfo.style.display = 'none';
+        elements.main.transferNumber.value = '';
+        elements.main.price.textContent = 'السعر: -';
+        elements.main.orderBtn.disabled = true;
+        
+        showToast('تم إرسال طلبك للإدارة عبر واتساب', 'success');
+    });
+
+    // أحداث المحفظة
+    elements.main.depositBtn.addEventListener('click', () => {
+        const amount = prompt('أدخل مبلغ الشحن بالليرة السورية:');
+        if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+            const userData = JSON.parse(localStorage.getItem('userData')) || {};
+            const userWallet = userData[currentUser.phone]?.wallet || { balance: 0, transactions: [] };
+            
+            userWallet.balance += parseFloat(amount);
+            userWallet.transactions.unshift({
+                type: 'deposit',
+                amount: parseFloat(amount),
+                date: new Date(),
+                description: 'شحن رصيد'
+            });
+            
+            userData[currentUser.phone] = { wallet: userWallet };
+            localStorage.setItem('userData', JSON.stringify(userData));
+            
+            // تحديث العرض
+            elements.main.walletBalanceDisplay.textContent = `${userWallet.balance.toLocaleString()} ل.س`;
+            elements.ui.walletBalance.textContent = userWallet.balance.toLocaleString();
+            
+            // إضافة إشعار
+            addNotification('تم شحن الرصيد', `تم إضافة ${amount} ل.س إلى محفظتك`, 'success');
+            showToast('تم شحن الرصيد بنجاح', 'success');
+        } else {
+            showToast('المبلغ غير صالح', 'error');
+        }
+    });
+
+    elements.main.withdrawBtn.addEventListener('click', () => {
+        const amount = prompt('أدخل مبلغ التحويل بالليرة السورية:');
+        if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+            const userData = JSON.parse(localStorage.getItem('userData')) || {};
+            const userWallet = userData[currentUser.phone]?.wallet || { balance: 0, transactions: [] };
+            
+            if (userWallet.balance >= parseFloat(amount)) {
+                userWallet.balance -= parseFloat(amount);
+                userWallet.transactions.unshift({
+                    type: 'withdraw',
+                    amount: parseFloat(amount),
+                    date: new Date(),
+                    description: 'تحويل رصيد'
+                });
+                
+                userData[currentUser.phone].wallet = userWallet;
+                localStorage.setItem('userData', JSON.stringify(userData));
+                
+                // تحديث العرض
+                elements.main.walletBalanceDisplay.textContent = `${userWallet.balance.toLocaleString()} ل.س`;
+                elements.ui.walletBalance.textContent = userWallet.balance.toLocaleString();
+                
+                // إضافة إشعار
+                addNotification('تم تحويل الرصيد', `تم خصم ${amount} ل.س من محفظتك`, 'info');
+                showToast('تم تحويل الرصيد بنجاح', 'success');
+            } else {
+                showToast('رصيدك غير كافي', 'error');
+            }
+        } else {
+            showToast('المبلغ غير صالح', 'error');
+        }
+    });
+
+    // أحداث الإشعارات
+    elements.notifications.bell.addEventListener('click', (e) => {
+        e.stopPropagation();
+        elements.notifications.panel.style.display = elements.notifications.panel.style.display === 'block' ? 'none' : 'block';
+        loadNotifications();
+    });
+
+    elements.notifications.list.addEventListener('click', (e) => {
+        const notificationItem = e.target.closest('.notification-item');
+        if (notificationItem) {
+            const notificationId = parseInt(notificationItem.dataset.id);
+            const notificationIndex = notifications.findIndex(n => n.id === notificationId);
+            
+            if (notificationIndex !== -1) {
+                notifications[notificationIndex].read = true;
+                localStorage.setItem('notifications', JSON.stringify(notifications));
+                updateNotificationBadge();
+            }
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!elements.notifications.panel.contains(e.target) && e.target !== elements.notifications.bell) {
+            elements.notifications.panel.style.display = 'none';
+        }
+    });
+
+    // أحداث التنقل
+    elements.nav.items.forEach(item => {
+        item.addEventListener('click', e => {
+            e.preventDefault();
+            if (currentUser) {
+                switchPage(item.dataset.page);
+            } else {
+                showToast('الرجاء تسجيل الدخول أولاً', 'error');
+            }
+        });
+    });
+
+    elements.nav.logout.addEventListener('click', e => {
+        e.preventDefault();
+        currentUser = null;
+        localStorage.removeItem('user');
+        switchPage('login');
+        showToast('تم تسجيل الخروج', 'success');
+    });
+
+    // أحداث لوحة التحكم
+    document.getElementById('adminTrigger').addEventListener('click', () => {
+        const password = prompt('أدخل كلمة سر المسؤول:');
+        if (password === APP_CONFIG.adminPassword) {
+            elements.admin.exchangeRate.value = exchangeRate;
+            elements.admin.panel.style.display = 'block';
+            updateAdminStats();
+        } else {
+            showToast('كلمة السر غير صحيحة', 'error');
+        }
+    });
+
+    elements.admin.updateBtn.addEventListener('click', () => {
+        const newRate = parseInt(elements.admin.exchangeRate.value);
+        if (!isNaN(newRate) && newRate > 0) {
+            exchangeRate = newRate;
+            lastRateUpdate = new Date();
+            elements.admin.message.textContent = 'تم تحديث سعر الصرف بنجاح';
+            setTimeout(() => {
+                elements.admin.message.textContent = '';
+            }, 2000);
+            updatePrice();
+            updateExchangeRateInfo();
+            
+            // إضافة إشعار لجميع المستخدمين
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            users.forEach(user => {
+                addNotification('تحديث سعر الصرف', `تم تحديث سعر الصرف إلى 1$ = ${exchangeRate} ل.س`, 'info');
+            });
+        } else {
+            showToast('الرجاء إدخال قيمة صحيحة', 'error');
+        }
+    });
+
+    elements.admin.viewAllUsersBtn.addEventListener('click', () => {
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        let usersList = 'عدد المستخدمين: ' + users.length + '\n\n';
+        
+        users.forEach(user => {
+            usersList += `الاسم: ${user.username}\nالهاتف: ${user.phone}\nتاريخ التسجيل: ${formatDate(user.registerDate)}\n\n`;
+        });
+        
+        alert(usersList);
+    });
+
+    elements.admin.viewAllOrdersBtn.addEventListener('click', () => {
+        const orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let ordersList = 'عدد الطلبات: ' + orders.length + '\n\n';
+        
+        orders.forEach(order => {
+            ordersList += `رقم الطلب: ${order.id}\nالعميل: ${order.username} (${order.phone})\nالخدمة: ${order.service}\nالباقة: ${order.package}\nالسعر: $${order.priceUSD} = ${order.priceLocal} ل.س\nالحالة: ${order.status === 'completed' ? 'مكتمل' : 'قيد المعالجة'}\n\n`;
+        });
+        
+        alert(ordersList);
+    });
+
+    elements.admin.closeBtn.addEventListener('click', () => {
+        elements.admin.panel.style.display = 'none';
+    });
+
+    // تهيئة التطبيق
+    document.addEventListener('DOMContentLoaded', () => {
+        // تحميل الإشعارات
+        notifications = JSON.parse(localStorage.getItem('notifications')) || [];
+        updateNotificationBadge();
+        
+        // تحميل المستخدم المسجل
+        const savedUser = JSON.parse(localStorage.getItem('user'));
+        if (savedUser) {
+            currentUser = savedUser;
+            elements.main.displayName.textContent = savedUser.username;
+            elements.main.userInfo.textContent = `مرحبا ${savedUser.username} | ${savedUser.phone}`;
+            
+            // تحميل رصيد المحفظة
+            const userData = JSON.parse(localStorage.getItem('userData')) || {};
+            const userWallet = userData[savedUser.phone]?.wallet || { balance: 0 };
+            elements.ui.walletBalance.textContent = userWallet.balance.toLocaleString();
+            elements.main.walletBalanceDisplay.textContent = `${userWallet.balance.toLocaleString()} ل.س`;
+            
+            switchPage('main');
+        }
+        
+        // طلب إذن الإشعارات
+        if ('Notification' in window) {
+            Notification.requestPermission();
+        }
+        
+        // تحديث معلومات سعر الصرف
+        updateExchangeRateInfo();
+    });
+</script>
+</body>
+</html>
